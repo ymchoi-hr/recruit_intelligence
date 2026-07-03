@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>채용 시장 인텔리전스 대시보드</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <style>
+        :root {
+            --gap: 24px;
+            --radius: 14px;
+            --primary: #1e3a5f;
+            --primary-light: #2c5f8a;
+            --primary-soft: #eef3f9;
+            --text-dark: #1a2233;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Pretendard', 'Segoe UI', 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5f8a 100%);
+            min-height: 100vh;
+            padding: var(--gap);
+            color: var(--text-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+.header {
+    background: rgba(255, 255, 255, 0.97);
+    padding: 28px var(--gap);
+    border-radius: var(--radius);
+    margin-bottom: var(--gap);
+    box-shadow: 0 4px 20px rgba(15, 30, 60, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    border-bottom: 3px solid var(--primary);
+}
+
+.header h1 {
+    font-size: 24px;
+    color: var(--text-dark);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .control-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+.job-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-light);
+    background: #ffffff;
+    color: var(--text-dark);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.pill:hover {
+    border-color: var(--primary-light);
+    color: var(--primary-light);
+}
+
+.pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.25);
+}
+
+
+select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+}
+        
+        .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+}
+
+.card {
+    background: #ffffff;
+    padding: var(--gap);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px rgba(15, 30, 60, 0.08);
+    border: 1px solid var(--border-light);
+    transition: box-shadow 0.25s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 24px rgba(15, 30, 60, 0.12);
+    transform: none;
+}
+
+.card.full-width {
+    margin-bottom: var(--gap);
+}
+
+.card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.01em;
+}
+.card {
+    display: flex;
+    flex-direction: column;
+}
+
+.salary-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.salary-table th {
+    background: var(--primary);
+    color: white;
+    padding: 14px 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+}
+
+.salary-table td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 14px;
+}
+
+.avg-salary {
+    font-weight: 700;
+    color: var(--primary-light);
+}
+.increase-cell {
+    font-weight: 600;
+    color: #1a7f4f;
+}
+
+.no-data {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.summary-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: var(--gap);
+}
+
+.stat-item {
+    position: relative;
+    background: #ffffff;
+    padding: 24px 20px;
+    border-radius: 12px;
+    text-align: left;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 10px rgba(15, 30, 60, 0.05);
+    overflow: hidden;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.stat-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+
+.stat-item:hover {
+    box-shadow: 0 6px 18px rgba(15, 30, 60, 0.12);
+    transform: translateY(-3px);
+}
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.stat-icon {
+    font-size: 18px;
+}
+
+.stat-title {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+}
+
+.insights {
+    background: var(--primary-soft);
+    padding: var(--gap);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-light);
+}
+
+.insights h3 {
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 700;
+}
+        
+        .insights ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .insights li {
+            padding: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .insights li:before {
+            content: "💡 ";
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 채용 시장 인텔리전스 대시보드</h1>
+           <div class="controls">
+    <div class="job-pills" id="jobPills">
+        <button class="pill active" data-job="Marketing">마케팅 전문가</button>
+        <button class="pill" data-job="Sales">영업 매니저</button>
+        <button class="pill" data-job="PM">프로덕트 매니저</button>
+        <button class="pill" data-job="Developer">프론트엔드 개발자</button>
+        <button class="pill" data-job="HR">HR 매니저</button>
+    </div>
+</div>
+        </div>
+
+        <!-- 요약 통계 -->
+        <div class="card full-width">
+            <h2>📈 핵심 지표 요약</h2>
+            <div class="summary-stats" id="summaryStats">
+                <!-- JavaScript로 동적 생성 -->
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- 연봉 정보 카드 -->
+ <div class="card">
+    <h2>💰 경력별 연봉 수준</h2>
+    <div class="table-wrapper">
+        <table class="salary-table">
+           <thead>
+    <tr>
+        <th>경력 구분</th>
+        <th>최소 연봉</th>
+        <th>최대 연봉</th>
+        <th>평균 연봉</th>
+        <th>연봉 갭</th>
+        <th>승진 인상폭</th>
+    </tr>
+</thead>
+            <tbody id="salaryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+            <!-- KAS 분포 차트 -->
+            <div class="card">
+                <h2>🎯 핵심 역량 요구 분포</h2>
+                <div class="chart-container">
+                    <canvas id="kasChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 인사이트 카드 -->
+        <div class="card full-width">
+            <h2>💡 채용 전략 인사이트</h2>
+            <div class="insights" id="insights">
+                <!-- JavaScript로 동적 생성 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 채용 시장 데이터 (나중에 API로 대체될 부분)
+        const marketData = {
+            "HR": {
+                salary: [
+        { level: "Junior (1~3년)", min: 3500, max: 4500, avg: 4000 },
+        { level: "Middle (4~7년)", min: 4500, max: 6000, avg: 5200 },
+        { level: "Manager (8~12년)", min: 6000, max: 8000, avg: 7000 },
+        { level: "Senior (13~17년)", min: 8000, max: 10500, avg: 9200 },
+        { level: "Director (18년~)", min: 10500, max: 15000, avg: 12500 }
+                ],
+                kas: {
+                    labels: ["노동법 지식", "데이터 분석", "소통/공감", "평가보상 기획", "AI 툴킷 활용"],
+                    data: [85, 70, 95, 80, 60],
+                    colors: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                },
+                insights: [
+                    "AI 툴킷 활용 능력이 신규 요구사항으로 부상 (60% 요구)",
+                    "소통/공감 능력이 가장 중요한 역량으로 평가됨 (95%)",
+                    "시니어급 연봉 상승폭이 가장 큼 (미들 대비 36% 증가)",
+                    "데이터 분석 역량이 HR 전문성과 결합되어 차별화 포인트로 작용"
+                ]
+            },
+            "Marketing": {
+                salary: [
+                   { level: "Junior (1~3년)", min: 3200, max: 4200, avg: 3700 },
+        { level: "Middle (4~7년)", min: 4500, max: 6500, avg: 5500 },
+        { level: "Manager (8~12년)", min: 6500, max: 9000, avg: 7700 },
+        { level: "Senior (13~17년)", min: 9000, max: 12000, avg: 10500 },
+        { level: "Director (18년~)", min: 12000, max: 18000, avg: 14500 }
+                ],
+                kas: {
+                    labels: ["퍼포먼스 마케팅", "트렌드 민감도", "시장 분석", "콘텐츠 기획", "창의성"],
+                    data: [90, 85, 80, 75, 90],
+                    colors: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                },
+                insights: [
+                    "퍼포먼스 마케팅과 창의성이 동등하게 중요 (각 90%)",
+                    "트렌드 민감도가 마케터의 핵심 차별화 요소 (85%)",
+                    "임원급 연봉 상한선이 가장 높음 (최대 1억 8천)",
+                    "데이터 기반 의사결정 능력이 필수 역량으로 자리잡음"
+                ]
+            },
+            "Developer": {
+                salary: [
+                  { level: "Junior (1~3년)", min: 4000, max: 5500, avg: 4800 },
+        { level: "Middle (4~7년)", min: 6000, max: 8000, avg: 7000 },
+        { level: "Manager (8~12년)", min: 8000, max: 10500, avg: 9200 },
+        { level: "Senior (13~17년)", min: 10500, max: 14000, avg: 12000 },
+        { level: "Director (18년~)", min: 14000, max: 20000, avg: 16500 }
+                ],
+                kas: {
+                    labels: ["React/Vue 숙련도", "알고리즘 이해", "문제해결력", "협업/Git", "학습 의지"],
+                    data: [95, 70, 90, 85, 95],
+                    colors: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                },
+                insights: [
+                    "React/Vue와 학습 의지가 최우선 요구사항 (각 95%)",
+                    "알고리즘보다 실무 문제해결력이 더 중시됨",
+                    "전 경력대에서 가장 높은 연봉 수준 기록",
+                    "협업 도구 활용 능력이 기본 소양으로 정착"
+                ]
+            },
+            "Sales": {
+                salary: [
+                   { level: "Junior (1~3년)", min: 3000, max: 4000, avg: 3500 },
+        { level: "Middle (4~7년)", min: 4000, max: 5500, avg: 4700 },
+        { level: "Manager (8~12년)", min: 5500, max: 7500, avg: 6500 },
+        { level: "Senior (13~17년)", min: 7500, max: 10500, avg: 9000 },
+        { level: "Director (18년~)", min: 10500, max: 16000, avg: 13000 }
+                ],
+                kas: {
+                    labels: ["고객 관계 관리", "협상력", "시장 이해", "데이터 분석", "디지털 툴 활용"],
+                    data: [95, 90, 85, 70, 75],
+                    colors: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                },
+                insights: [
+                    "고객 관계 관리가 가장 핵심적인 역량 (95%)",
+                    "협상력이 영업 성과를 좌우하는 결정적 요소 (90%)",
+                    "디지털 툴 활용 능력이 새로운 차별화 포인트로 부상",
+                    "성과 기반 보상으로 인한 연봉 편차가 가장 큼"
+                ]
+            },
+            "PM": {
+                salary: [
+                      { level: "Junior (1~3년)", min: 4500, max: 6000, avg: 5200 },
+        { level: "Middle (4~7년)", min: 6500, max: 8500, avg: 7500 },
+        { level: "Manager (8~12년)", min: 8500, max: 11000, avg: 9700 },
+        { level: "Senior (13~17년)", min: 11000, max: 15000, avg: 13000 },
+        { level: "Director (18년~)", min: 15000, max: 22000, avg: 18000 }
+                ],
+                kas: {
+                    labels: ["전략 기획", "이해관계자 관리", "데이터 분석", "프로젝트 관리", "리더십"],
+                    data: [90, 95, 85, 88, 80],
+                    colors: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                },
+                insights: [
+                    "이해관계자 관리가 PM의 최우선 역량 (95%)",
+                    "전략 기획과 프로젝트 관리의 균형이 중요",
+                    "전 직군 중 임원급 연봉 상한선이 최고 수준",
+                    "데이터 기반 의사결정이 PM 역할의 필수 요소로 정착"
+                ]
+            }
+        };
+
+        let kasChartInstance = null;
+
+function updateDashboard(job) {
+    const data = marketData[job];
+
+    updateSummaryStats(data);
+    updateSalaryTable(data);
+    updateKASChart(data);
+    updateInsights(data);
+}
+
+document.querySelectorAll('.pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateDashboard(btn.dataset.job);
+    });
+});
+
+        function updateSummaryStats(data) {
+            const avgSalaryAll = data.salary.reduce((sum, item) => sum + item.avg, 0) / data.salary.length;
+            const maxSalary = Math.max(...data.salary.map(item => item.max));
+            const topSkill = data.kas.labels[data.kas.data.indexOf(Math.max(...data.kas.data))];
+            const lastIndex = data.salary.length - 1;
+const salaryGrowth = ((data.salary[lastIndex].avg - data.salary[0].avg) / data.salary[0].avg * 100).toFixed(0);
+
+        const summaryHTML = `
+    <div class="stat-item">
+        <div class="stat-header">
+            <span class="stat-icon">💰</span>
+            <span class="stat-title">전체 평균 연봉</span>
+        </div>
+        <div class="stat-value">${Math.round(avgSalaryAll).toLocaleString()}만원</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-header">
+            <span class="stat-icon">🏆</span>
+            <span class="stat-title">최고 연봉</span>
+        </div>
+        <div class="stat-value">${maxSalary.toLocaleString()}만원</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-header">
+            <span class="stat-icon">🎯</span>
+            <span class="stat-title">최우선 요구 역량</span>
+        </div>
+        <div class="stat-value">${topSkill}</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-header">
+            <span class="stat-icon">📈</span>
+            <span class="stat-title">주니어→임원 연봉 증가율</span>
+        </div>
+        <div class="stat-value">+${Number(salaryGrowth).toLocaleString()}%</div>
+    </div>
+`;
+
+            document.getElementById("summaryStats").innerHTML = summaryHTML;
+        }
+
+      function updateSalaryTable(data) {
+    const tbody = document.getElementById("salaryBody");
+    tbody.innerHTML = "";
+
+    data.salary.forEach((item, idx) => {
+        const gapAmount = item.max - item.min;
+        const gapPercent = ((gapAmount / item.min) * 100).toFixed(0);
+
+        let increaseHTML = "<span class='no-data'>기준 단계</span>";
+        if (idx > 0) {
+            const prevAvg = data.salary[idx - 1].avg;
+            const increaseAmount = item.avg - prevAvg;
+            const increasePercent = ((increaseAmount / prevAvg) * 100).toFixed(0);
+            increaseHTML = `+${increaseAmount.toLocaleString()}만원 (+${increasePercent}%)`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong>${item.level}</strong></td>
+            <td>${item.min.toLocaleString()}만원</td>
+            <td>${item.max.toLocaleString()}만원</td>
+            <td class="avg-salary">${item.avg.toLocaleString()}만원</td>
+            <td>${gapAmount.toLocaleString()}만원 (${gapPercent}%)</td>
+            <td class="increase-cell">${increaseHTML}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+ function updateKASChart(data) {
+    const ctx = document.getElementById('kasChart').getContext('2d');
+
+    if (kasChartInstance) {
+        kasChartInstance.destroy();
+    }
+
+    const total = data.kas.data.reduce((sum, v) => sum + v, 0);
+    const normalized = data.kas.data.map(v => Math.round((v / total) * 1000) / 10);
+
+    kasChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.kas.labels,
+            datasets: [{
+                data: normalized,
+                backgroundColor: data.kas.colors,
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        plugins: [ChartDataLabels],
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    align: 'center',
+                    labels: {
+                        padding: 16,
+                        boxWidth: 14,
+                        font: { size: 12, family: 'Pretendard' },
+                        generateLabels: function(chart) {
+                            const dataset = chart.data.datasets[0];
+                            return chart.data.labels.map((label, i) => ({
+                                text: `${label} (${dataset.data[i]}%)`,
+                                fillStyle: dataset.backgroundColor[i],
+                                strokeStyle: dataset.backgroundColor[i],
+                                index: i
+                            }));
+                        }
+                    }
+                },
+                datalabels: {
+                    color: '#fff',
+                    font: { family: 'Pretendard', weight: '700', size: 13 },
+                    formatter: function(value) {
+                        return value + '%';
+                    }
+                }
+            }
+        }
+    });
+}
+
+        function updateInsights(data) {
+            const insightsHTML = `
+                <h3>📋 채용 전략 포인트</h3>
+                <ul>
+                    ${data.insights.map(insight => `<li>${insight}</li>`).join('')}
+                </ul>
+            `;
+            document.getElementById("insights").innerHTML = insightsHTML;
+        }
+
+// 페이지 로드 시 초기 실행 (기본값: 마케팅 전문가)
+window.onload = () => updateDashboard('Marketing');
+    </script>
+</body>
+</html>
